@@ -1,5 +1,3 @@
-const axios = require('axios');
-
 exports.handler = async (event, context) => {
   // Only allow POST
   if (event.httpMethod !== 'POST') {
@@ -17,33 +15,41 @@ exports.handler = async (event, context) => {
       };
     }
 
-    const response = await axios.post(
-      'https://api.anthropic.com/v1/messages',
-      {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
         model: 'claude-3-sonnet-20240229',
         max_tokens: 300,
         messages: [{ role: 'user', content: message }],
-      },
-      {
-        headers: {
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-        },
-      }
-    );
+      }),
+    });
 
-    const reply = response.data.content[0].text;
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Anthropic API Error:', errorData);
+      return {
+        statusCode: response.status,
+        body: JSON.stringify({ error: 'Failed to get AI response' }),
+      };
+    }
+
+    const data = await response.json();
+    const reply = data.content[0].text;
 
     return {
       statusCode: 200,
       body: JSON.stringify({ reply }),
     };
   } catch (error) {
-    console.error('AI Error:', error.response ? error.response.data : error.message);
+    console.error('Function Error:', error.message);
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: 'Failed to get AI response' }),
+      body: JSON.stringify({ error: 'Internal Server Error' }),
     };
   }
 };
