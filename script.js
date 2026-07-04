@@ -78,3 +78,52 @@ const revealOnScroll = () => {
 
 window.addEventListener('scroll', revealOnScroll);
 revealOnScroll(); // Initial check
+
+// Chat UI Logic
+const chatMessages = document.getElementById('chat-messages');
+const userInput = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+
+function addMessage(text, isUser = false) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message');
+    messageDiv.classList.add(isUser ? 'user-message' : 'ai-message');
+    messageDiv.textContent = text;
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTypingIndicator() {
+    const indicator = document.createElement('div');
+    indicator.classList.add('typing-indicator');
+    indicator.id = 'typing-indicator';
+    indicator.textContent = 'AI is typing...';
+    chatMessages.appendChild(indicator);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function removeTypingIndicator() {
+    const indicator = document.getElementById('typing-indicator');
+    if (indicator) indicator.remove();
+}
+
+async function handleSendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    addMessage(text, true);
+    userInput.value = '';
+    
+    showTypingIndicator();
+
+    // Placeholder response for now
+    setTimeout(() => {
+        removeTypingIndicator();
+        addMessage("I'm currently in 'Static Mode'. Once the backend is connected, I'll be able to give you real AI responses!");
+    }, 1000);
+}
+
+sendBtn.addEventListener('click', handleSendMessage);
+userInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') handleSendMessage();
+});
