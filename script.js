@@ -116,11 +116,28 @@ async function handleSendMessage() {
     
     showTypingIndicator();
 
-    // Placeholder response for now
-    setTimeout(() => {
+    try {
+        const response = await fetch('/.netlify/functions/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        });
+
+        const data = await response.json();
+
         removeTypingIndicator();
-        addMessage("I'm currently in 'Static Mode'. Once the backend is connected, I'll be able to give you real AI responses!");
-    }, 1000);
+
+        if (response.ok) {
+            addMessage(data.reply);
+        } else {
+            addMessage("Sorry, I'm having trouble connecting to my brain right now. Please try again later!");
+            console.error('AI Error:', data.error);
+        }
+    } catch (error) {
+        removeTypingIndicator();
+        addMessage("Network error. Please check your connection.");
+        console.error('Network Error:', error);
+    }
 }
 
 sendBtn.addEventListener('click', handleSendMessage);
